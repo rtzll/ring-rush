@@ -40,9 +40,14 @@ export function effects(toy: T.Group) {
   })
   const numbers = new Map<string, T.Texture>()
   // Pool the short-lived meshes so holding the pumps doesn't allocate GPU assets.
-  type Particle = T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>
-  const pool: Particle[] = []
-  let next = 0
+  type Animation = (mesh: Particle, progress: number) => void
+  type Particle = T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> & {
+    userData: { age: number; duration: number; animate: Animation; label?: boolean }
+  }
+  // Plain and textured particles use different shaders, so neither pool ever recompiles.
+  const createPool = (size: number) => ({ size, next: 0, items: [] as Particle[] })
+  const plain = createPool(32),
+    textured = createPool(116)
   function add(
     shape: T.BufferGeometry,
     x: number,
@@ -50,26 +55,26 @@ export function effects(toy: T.Group) {
     z: number,
     color: number,
     duration: number,
-    animate: (mesh: Particle, progress: number) => void,
+    animate: Animation,
     map: T.Texture | null = null,
   ) {
-    const index = next++ % 116
-    if (!pool[index]) {
-      const material = new T.MeshBasicMaterial({ transparent: true, side: T.DoubleSide, depthWrite: false })
+    const pool = map ? textured : plain
+    const index = pool.next++ % pool.size
+    if (!pool.items[index]) {
+      const material = new T.MeshBasicMaterial({ map, transparent: true, side: T.DoubleSide, depthWrite: false })
       material.forceSinglePass = true
-      const mesh = new T.Mesh(shape, material)
-      mesh.renderOrder = 6
+      const mesh = new T.Mesh(shape, material) as unknown as Particle
       toy.add(mesh)
-      pool[index] = mesh
+      pool.items[index] = mesh
     }
-    const mesh = pool[index]
+    const mesh = pool.items[index]
+    mesh.renderOrder = 6
     mesh.geometry = shape
     mesh.position.set(x, y, z)
     mesh.rotation.set(0, 0, 0)
     mesh.scale.setScalar(1)
     mesh.material.color.setHex(color)
     mesh.material.opacity = 1
-    if (!!mesh.material.map !== !!map) mesh.material.needsUpdate = true
     mesh.material.map = map
     mesh.userData = { age: 0, duration, animate }
     mesh.visible = true
@@ -144,8 +149,9 @@ export function effects(toy: T.Group) {
       for (const post of pegs) stars(post.x, post.base + 0.91, 26, 1.72, true)
     }
   }
+  const all = () => [...plain.items, ...textured.items]
   function update(dt: number) {
-    for (const o of pool)
+    for (const o of all())
       if (o.visible) {
         const d = o.userData
         d.age += dt
@@ -153,5 +159,9 @@ export function effects(toy: T.Group) {
         else d.animate(o, d.age / d.duration)
       }
   }
-  return { wave, caught, update, reset: () => pool.forEach((o) => (o.visible = false)) }
+  // The pooled meshes leave with the scene; these assets may not be attached to any of them.
+  function dispose() {
+    for (const asset of [sprite, ripple, sparkle, ...numbers.values()]) asset.dispose()
+  }
+  return { wave, caught, update, dispose, reset: () => all().forEach((o) => (o.visible = false)) }
 }

@@ -33,9 +33,14 @@ export function optics(renderer: T.WebGLRenderer, waterHeight: T.DataTexture) {
     uniforms.region.value.set(copy.x, copy.y, w, h)
     uniforms.screenScale.value = px
   }
+  function release() {
+    uniforms.behind.value?.dispose()
+    uniforms.behind.value = null
+  }
   return {
     uniforms,
     resize,
+    release,
     ripple,
     update(dt: number) {
       for (const p of pulses) p.z = Math.min(9, p.z + dt)
@@ -130,6 +135,7 @@ export function spill(scene: T.Scene, uniforms: Uniforms) {
 // Project a common moving light field across curved surfaces. This preserves
 // the specular highlights of the plastic while the caustics sweep over it.
 export function wetPlastic(material: T.MeshStandardMaterial, uniforms: Uniforms) {
+  material.customProgramCacheKey = () => 'wetPlastic'
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uniforms.time
     shader.uniforms.uDark = uniforms.night

@@ -28,6 +28,8 @@ const save = (key: string, value: boolean | number) => {
   } catch {}
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const lifetime = new AbortController()
+const { signal } = lifetime
 const sample = Uint8Array.from(atob('PUMP_WAV'), (c) => c.charCodeAt(0))
 let buffer: AudioBuffer | undefined, master: GainNode, decoding: Promise<void> | undefined
 let muted = read('muted') === 'true',
@@ -195,7 +197,7 @@ const tank = new Tank((score, index, r) => {
   }
 }, impact)
 function pump(i: number) {
-  if (modal.open || finished || time - last[i] < 0.095) return
+  if (modal.open || finished || contextLost || time - last[i] < 0.095) return
   document.body.classList.add('playing')
   last[i] = time
   tank.pump(i)
@@ -252,9 +254,13 @@ $('help').onclick = () => {
 }
 $('action').onclick = () => modal.close()
 $('restart').onclick = restart
-modal.addEventListener('click', (e) => {
-  if (e.target === modal) modal.close()
-})
+modal.addEventListener(
+  'click',
+  (e) => {
+    if (e.target === modal) modal.close()
+  },
+  { signal },
+)
 targets.forEach((b, i) => {
   b.onpointerdown = (e) => {
     if (e.button !== 0) return
@@ -292,7 +298,7 @@ stage.onpointerup =
         $<HTMLCanvasElement>('game').style.cursor = ''
       }
     }
-window.onpointermove = (e) => {
+function pointerMove(e: PointerEvent) {
   if (e.pointerId === drag?.id) {
     if (drag.spin) toy.turn.move(e.clientX, e.clientY)
     else tilt = Math.max(-1, Math.min(1, (e.clientX - drag.x) / Math.min(135, innerWidth * 0.22)))
@@ -302,6 +308,7 @@ window.onpointermove = (e) => {
     cursor.y = (e.clientY * 2) / innerHeight - 1
   }
 }
+window.addEventListener('pointermove', pointerMove, { signal })
 function keyboard(e: KeyboardEvent, down: boolean) {
   if (modal.open || (down && (e.altKey || e.ctrlKey || e.metaKey))) return
   if (e.code === 'KeyN' && down && !e.repeat) return $('lighting').click()
@@ -317,13 +324,45 @@ function keyboard(e: KeyboardEvent, down: boolean) {
   }
   if (controls.key(e, down, document.activeElement?.tagName === 'BUTTON')) e.preventDefault()
 }
-window.addEventListener('keydown', (e) => keyboard(e, true))
-window.addEventListener('keyup', (e) => keyboard(e, false))
-window.addEventListener('blur', release)
-document.addEventListener('visibilitychange', () => {
-  release()
+window.addEventListener('keydown', (e) => keyboard(e, true), { signal })
+window.addEventListener('keyup', (e) => keyboard(e, false), { signal })
+window.addEventListener('blur', release, { signal })
+// One place starts and stops the loop: nothing runs while the page is hidden or
+// the graphics context is gone. Time spent stopped never reaches the clock.
+let request = 0,
+  contextLost = false
+function schedule() {
+  cancelAnimationFrame(request)
   previous = 0
-})
+  if (!document.hidden && !contextLost && !signal.aborted) request = requestAnimationFrame(frame)
+}
+document.addEventListener(
+  'visibilitychange',
+  () => {
+    release()
+    schedule()
+  },
+  { signal },
+)
+// The toy registers its own listeners first, so it is rebuilt before the loop resumes.
+const surface = $<HTMLCanvasElement>('game')
+surface.addEventListener(
+  'webglcontextlost',
+  () => {
+    contextLost = true
+    release()
+    schedule()
+  },
+  { signal },
+)
+surface.addEventListener(
+  'webglcontextrestored',
+  () => {
+    contextLost = false
+    schedule()
+  },
+  { signal },
+)
 function frame(now: number) {
   const delta = previous ? (now - previous) / 1000 : 0
   previous = now
@@ -352,6 +391,19 @@ function frame(now: number) {
   keys.forEach((k, i) => k.classList.toggle('pressed', i < 2 ? pressed[i] : arrows[i - 2]))
   for (const a of ['x', 'y'] as const) view[a] += (cursor[a] - view[a]) * (1 - Math.exp(-dt * 4))
   toy.draw(tank, dt, time, lean, view, pressed, night)
-  requestAnimationFrame(frame)
+  request = requestAnimationFrame(frame)
 }
-requestAnimationFrame(frame)
+schedule()
+
+export function dispose() {
+  lifetime.abort()
+  cancelAnimationFrame(request)
+  release()
+  const buttons = ['sound', 'lighting', 'help', 'action', 'restart'].map((id) => $(id))
+  for (const element of [replay, stage, ...targets, ...buttons])
+    element.onclick = element.onpointerdown = element.onpointerup = null
+  for (const element of [stage, ...targets]) element.onpointercancel = element.onlostpointercapture = null
+  phone.dispose()
+  audio?.close()
+  toy.dispose()
+}

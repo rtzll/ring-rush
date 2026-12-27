@@ -138,10 +138,10 @@ export function studio(renderer: T.WebGLRenderer) {
   })
   env.mapping = T.EquirectangularReflectionMapping
   const pmrem = new T.PMREMGenerator(renderer)
-  const texture = pmrem.fromEquirectangular(env).texture
+  const target = pmrem.fromEquirectangular(env)
   pmrem.dispose()
   env.dispose()
-  return texture
+  return target
 }
 
 const vary = `

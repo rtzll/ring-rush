@@ -98,6 +98,13 @@ export function phoneSteering(toggle: HTMLButtonElement, status: HTMLElement) {
       unavailable('Tilt unavailable')
     }
   }
-  document.addEventListener('visibilitychange', () => steering.reset())
-  return steering
+  const reset = () => steering.reset()
+  document.addEventListener('visibilitychange', reset)
+  function dispose() {
+    stop()
+    clearTimeout(hideMessage)
+    toggle.onclick = null
+    document.removeEventListener('visibilitychange', reset)
+  }
+  return Object.assign(steering, { dispose })
 }

@@ -42,6 +42,7 @@ export function createCanvasToy(
     night = false
   let inverse = new DOMMatrix()
   function resize() {
+    if (!innerWidth || !innerHeight) return
     scale = fitToy(innerWidth, innerHeight, targets, replay)
     dpr = Math.min(1.5, devicePixelRatio, Math.sqrt(2e6 / (innerWidth * innerHeight)))
     canvas.width = Math.round(innerWidth * dpr)
@@ -385,5 +386,6 @@ export function createCanvasToy(
       c.drawImage(result?.arrows ?? pumpFace, x - r * 0.72, y - r * 0.72, r * 1.44, r * 1.44)
     }
   }
-  return { draw, turn, reset, pick, pump, burst, catchRing, impact, showResults }
+  const dispose = () => window.removeEventListener('resize', resize)
+  return { draw, turn, reset, pick, pump, burst, catchRing, impact, showResults, dispose }
 }

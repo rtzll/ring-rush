@@ -6,6 +6,7 @@ import * as art from './art.ts'
 
 import { finish } from './finish.ts'
 import { effects } from './effects.ts'
+import { bake } from './bake.ts'
 import { optics, plankton, wetPlastic, spill } from './optics.ts'
 import { cabinet, Turntable } from './turntable.ts'
 
@@ -26,7 +27,8 @@ export function createToy(
   const camera = new T.PerspectiveCamera(24, 1, 0.1, 80)
   camera.position.set(0, 4.76, 25)
   camera.lookAt(0, 0.02, 0)
-  scene.environment = art.studio(renderer)
+  let studio = art.studio(renderer)
+  scene.environment = studio.texture
   scene.environmentIntensity = 0.62
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const heights = new T.DataTexture(new Uint8Array(81), 81, 1, T.RedFormat)
@@ -52,6 +54,9 @@ export function createToy(
   }
   const toy = group(scene)
   const fx = effects(toy)
+  // Motionless plastic is merged below. The rear panel only shows once the case turns.
+  const fixed = group(toy),
+    rear = group(toy)
   const mesh = <M extends T.Material>(
     g: T.BufferGeometry,
     m: M,
@@ -75,7 +80,8 @@ export function createToy(
     y: number,
     z: number,
     parent?: T.Object3D,
-  ) => mesh(new RoundedBoxGeometry(w, h, d, 5, r), m, x, y, z, parent)
+    segments = r >= 0.25 ? 4 : r >= 0.1 ? 3 : r >= 0.03 ? 2 : 1,
+  ) => mesh(new RoundedBoxGeometry(w, h, d, segments, r), m, x, y, z, parent)
   const cyl = <M extends T.Material>(
     r: number,
     h: number,
@@ -84,9 +90,9 @@ export function createToy(
     y: number,
     z: number,
     parent?: T.Object3D,
-  ) => mesh(new T.CylinderGeometry(r, r, h, 64), m, x, y, z, parent)
+  ) => mesh(new T.CylinderGeometry(r, r, h, r >= 0.3 ? 64 : r >= 0.15 ? 48 : 32), m, x, y, z, parent)
   const ball = <M extends T.Material>(r: number, m: M, x: number, y: number, z: number, parent?: T.Object3D) =>
-    mesh(new T.SphereGeometry(r, 32, 20), m, x, y, z, parent)
+    mesh(new T.SphereGeometry(r, 32, 16), m, x, y, z, parent)
   const torus = <M extends T.Material>(
     r: number,
     t: number,
@@ -95,7 +101,7 @@ export function createToy(
     y: number,
     z: number,
     parent?: T.Object3D,
-  ) => mesh(new T.TorusGeometry(r, t, 18, 80), m, x, y, z, parent)
+  ) => mesh(new T.TorusGeometry(r, t, t >= 0.07 ? 14 : 12, 64), m, x, y, z, parent)
   const plane = <M extends T.Material>(
     w: number,
     h: number,
@@ -156,19 +162,28 @@ export function createToy(
   for (const x of [-2.4, -1.2, 0, 1.2, 2.4]) flatShadow(x, -4.12, 0.4, 4.1, 3.05, 0x571107, 0.47, footShadow)
   for (const s of [-1, 1]) {
     flatShadow(s * 2.86, -4.12, 0.63, 2.4, 2.45, 0x480d00, 0.72, footShadow)
-    box(1.02, 0.244, 2.29, 0.082, groove, s * 2.86, -4.17, 0)
+    box(1.02, 0.244, 2.29, 0.082, groove, s * 2.86, -4.17, 0, fixed)
   }
-  box(7.68, 0.37, 2.96, 0.144, red, 0, -3.94, 0)
-  box(7.58, 0.12, 2.84, 0.045, groove, 0, -3.775, 0)
-  const body = box(7.55, 1.99, 2.76, 0.29, red, 0, -2.75, 0)
+  box(7.68, 0.37, 2.96, 0.144, red, 0, -3.94, 0, fixed)
+  box(7.58, 0.12, 2.84, 0.045, groove, 0, -3.775, 0, fixed)
+  const body = box(7.55, 1.99, 2.76, 0.29, red, 0, -2.75, 0, fixed)
   const attr = body.geometry.getAttribute('position')
   for (let i = 0; i < attr.count; i++) {
     const y = attr.getY(i)
     attr.setX(i, attr.getX(i) * (1 - 0.024 * y))
   }
-  box(7.01, 0.17, 1.96, 0.08, trim, 0, -1.77, 0)
-  box(6.91, 0.13, 1.89, 0.06, lip, 0, -1.716, 0)
-  cabinet({ box, cyl, plane, stamp, red, trim, groove, chrome })
+  box(7.01, 0.17, 1.96, 0.08, trim, 0, -1.77, 0, fixed)
+  box(6.91, 0.13, 1.89, 0.06, lip, 0, -1.716, 0, fixed)
+  cabinet({
+    box: (w, h, d, r, m, x, y, z) => box(w, h, d, r, m, x, y, z, rear),
+    cyl: (r, h, m, x, y, z) => cyl(r, h, m, x, y, z, rear),
+    plane: (w, h, m, x, y, z) => plane(w, h, m, x, y, z, rear),
+    stamp,
+    red,
+    trim,
+    groove,
+    chrome,
+  })
   const logo = plane(3.12, 1.82, stamp(art.logo()), 0, -2.78, 1.392)
   logo.renderOrder = 3
   const pumps: { cap: T.Group; face: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>; light: T.Sprite }[] = []
@@ -196,9 +211,9 @@ export function createToy(
     const x = s * 2.48,
       y = -2.77
     shadow(x + 0.07, y - 0.09, 1.386, 2.41, 2.26, 0x590400, 0.95) // socket contact
-    torus(0.788, 0.111, lip, x, y, 1.38)
-    torus(0.729, 0.067, trim, x, y, 1.46)
-    cyl(0.735, 0.11, groove, x, y, 1.449).rotation.x = Math.PI / 2
+    torus(0.788, 0.111, lip, x, y, 1.38, fixed)
+    torus(0.729, 0.067, trim, x, y, 1.46, fixed)
+    cyl(0.735, 0.11, groove, x, y, 1.449, fixed).rotation.x = Math.PI / 2
     const cap = group(toy, x, y, 1.475)
     const face = mesh(capGeo, white.clone(), 0, 0, 0, cap)
     plane(0.95, 0.95, print, 0, 0, 0.409, cap)
@@ -206,13 +221,13 @@ export function createToy(
     pumps.push({ cap, face, light })
   }
   // Lid and inset mould line
-  box(6.94, 0.165, 1.96, 0.079, trim, 0, 3.692, 0)
+  box(6.94, 0.165, 1.96, 0.079, trim, 0, 3.692, 0, fixed)
   const lid = box(7.09, 0.49, 2.07, 0.188, red, 0, 3.973, 0)
-  box(6.98, 0.088, 1.99, 0.042, lip, 0, 3.772, 0)
-  for (let i = -3; i <= 3; i++) box(0.068, 0.035, 0.92, 0.017, trim, i * 0.19, 4.216, 0)
+  box(6.98, 0.088, 1.99, 0.042, lip, 0, 3.772, 0, fixed)
+  for (let i = -3; i <= 3; i++) box(0.068, 0.035, 0.92, 0.017, trim, i * 0.19, 4.216, 0, fixed)
   for (const s of [-1, 1]) {
-    const cap = cyl(0.164, 0.04, trim, s * 2.82, 4.216, 0)
-    cyl(0.116, 0.041, red, cap.position.x, 4.221, 0)
+    const cap = cyl(0.164, 0.04, trim, s * 2.82, 4.216, 0, fixed)
+    cyl(0.116, 0.041, red, cap.position.x, 4.221, 0, fixed)
   }
   // Tank lining, side walls, and acrylic shell
   const tankY = 0.985
@@ -222,13 +237,13 @@ export function createToy(
   for (const s of [-1, 1]) {
     const wall = art.water(uniforms, s)
     plane(1.68, 5.51, wall, s * 3.333, tankY, 0).rotation.y = (-s * Math.PI) / 2
-    box(0.049, 5.43, 0.045, 0.02, pearl, s * 3.331, 0.98, -0.77)
+    box(0.049, 5.43, 0.045, 0.02, pearl, s * 3.331, 0.98, -0.77, fixed)
   }
-  box(6.69, 0.105, 1.7, 0.048, blue, 0, -1.694, 0)
+  box(6.69, 0.105, 1.7, 0.048, blue, 0, -1.694, 0, fixed)
   const floorMat = wetPlastic(pearl.clone(), uniforms)
   wetPlastic(pearl, uniforms)
-  box(6.47, 0.085, 1.55, 0.041, floorMat, 0, -1.66, 0)
-  const shell = box(6.86, 5.64, 1.83, 0.21, art.acrylic(uniforms), 0, tankY, 0)
+  box(6.47, 0.085, 1.55, 0.041, floorMat, 0, -1.66, 0, fixed)
+  const shell = box(6.86, 5.64, 1.83, 0.21, art.acrylic(uniforms), 0, tankY, 0, toy, 5)
   shell.renderOrder = 8
   shell.onBeforeRender = glass.capture
   const waterLine = new T.PlaneGeometry(6.62, 1.6, 80, 6)
@@ -256,10 +271,10 @@ export function createToy(
     const x = s * 1.94
     jets.push(halo(x, -1.37, 0.1, 1.22, 0x3eefff))
     flatShadow(x, -1.61, 0.02, 1.62, 1.3, 0x00739b, 0.72)
-    cyl(0.4, 0.13, blue, x, -1.586, 0)
-    cyl(0.324, 0.11, chrome, x, -1.529, 0)
-    cyl(0.22, 0.015, blue, x, -1.466, 0)
-    torus(0.27, 0.055, pearl, x, -1.462, 0).rotation.x = Math.PI / 2
+    cyl(0.4, 0.13, blue, x, -1.586, 0, fixed)
+    cyl(0.324, 0.11, chrome, x, -1.529, 0, fixed)
+    cyl(0.22, 0.015, blue, x, -1.466, 0, fixed)
+    torus(0.27, 0.055, pearl, x, -1.462, 0, fixed).rotation.x = Math.PI / 2
   }
   const postMat = wetPlastic(white.clone(), uniforms)
   const tips: T.MeshStandardMaterial[] = []
@@ -267,30 +282,34 @@ export function createToy(
     const tipMat = lip.clone()
     tips.push(tipMat)
     shadow(x + 0.12, base - 0.12, -0.825, 1.5, 1.12, 0x095089, 0.47)
-    cyl(0.342, 0.13, blue, x, base - 0.025, -0.69).rotation.x = Math.PI / 2
-    torus(0.272, 0.038, chrome, x, base - 0.025, -0.758)
-    cyl(0.187, 0.042, pearl, x, base - 0.025, -0.767).rotation.x = Math.PI / 2
-    cyl(0.09, 0.052, chrome, x, base - 0.025, -0.771).rotation.x = Math.PI / 2
-    torus(0.28, 0.044, pearl, x, base - 0.025, -0.62)
-    cyl(0.113, 0.72, pearl, x, base - 0.025, -0.345).rotation.x = Math.PI / 2
-    cyl(0.356, 0.1, blue, x, base, 0)
-    torus(0.327, 0.053, pearl, x, base + 0.04, 0).rotation.x = Math.PI / 2
-    cyl(0.318, 0.066, white, x, base + 0.052, 0)
-    cyl(0.103, tip - base - 0.06, postMat, x, (tip + base) / 2, 0)
-    cyl(0.106, 0.055, red, x, tip - 0.22, 0)
-    cyl(0.106, 0.126, tipMat, x, tip - 0.085, 0)
-    ball(0.106, tipMat, x, tip - 0.026, 0)
+    cyl(0.342, 0.13, blue, x, base - 0.025, -0.69, fixed).rotation.x = Math.PI / 2
+    torus(0.272, 0.038, chrome, x, base - 0.025, -0.758, fixed)
+    cyl(0.187, 0.042, pearl, x, base - 0.025, -0.767, fixed).rotation.x = Math.PI / 2
+    cyl(0.09, 0.052, chrome, x, base - 0.025, -0.771, fixed).rotation.x = Math.PI / 2
+    torus(0.28, 0.044, pearl, x, base - 0.025, -0.62, fixed)
+    cyl(0.113, 0.72, pearl, x, base - 0.025, -0.345, fixed).rotation.x = Math.PI / 2
+    cyl(0.356, 0.1, blue, x, base, 0, fixed)
+    torus(0.327, 0.053, pearl, x, base + 0.04, 0, fixed).rotation.x = Math.PI / 2
+    cyl(0.318, 0.066, white, x, base + 0.052, 0, fixed)
+    cyl(0.103, tip - base - 0.06, postMat, x, (tip + base) / 2, 0, fixed)
+    cyl(0.106, 0.055, red, x, tip - 0.22, 0, fixed)
+    cyl(0.106, 0.126, tipMat, x, tip - 0.085, 0, fixed)
+    ball(0.106, tipMat, x, tip - 0.026, 0, fixed)
   }
+  bake(fixed)
+  bake(rear)
+  const hoopGeo = new T.TorusGeometry(0.304, 0.078, 14, 64)
   const hoops = colors.map((color, i) => {
     const mat = wetPlastic(plastic(color, 0.157, 0.04), uniforms)
     mat.emissive.set(color).multiplyScalar(0.085)
-    const ring = torus(0.304, 0.078, mat, 0, 0, 0)
+    const ring = mesh(hoopGeo, mat, 0, 0, 0)
     const back = shadow(0, 0, -0.82, 0.97, 0.72, 0x00579e, 0.21)
     const floor = flatShadow(0, -1.61, 0, 1.2, 0.9, 0x044b79, 0.33)
     const bloom = halo(0, 0, 0, 1.7, color)
     return { ring, back, floor, flash: 0, bloom }
   })
-  const bubbles: T.Object3D[] = []
+  type Bubble = T.Object3D & { userData: { size: number; speed: number; drift: number } }
+  const bubbles: Bubble[] = []
   const bubbleMat = stamp(art.bubble())
   const geo = new T.PlaneGeometry(1, 1)
   const foam = new T.InstancedMesh(geo, bubbleMat, 160)
@@ -299,7 +318,7 @@ export function createToy(
   foam.instanceMatrix.setUsage(T.DynamicDrawUsage)
   toy.add(foam)
   for (let i = 0; i < 160; i++) {
-    const b = new T.Object3D()
+    const b = new T.Object3D() as Bubble
     b.visible = false
     bubbles.push(b)
   }
@@ -368,8 +387,12 @@ export function createToy(
     }
   }
   reset()
-  let width: number, height: number, scale: number
+  let width = 1,
+    height = 1,
+    scale = 1
   function resize() {
+    // Hidden frames and some in-app browsers briefly report an empty viewport.
+    if (!innerWidth || !innerHeight) return
     width = innerWidth
     height = innerHeight
     scale = fitToy(width, height, targets, replay)
@@ -382,6 +405,37 @@ export function createToy(
   }
   resize()
   window.addEventListener('resize', resize)
+  // Three.js restores its own state. Render targets need rebuilding here; release
+  // them while the context is lost so stale handles are never deleted later.
+  function contextLost(event: Event) {
+    event.preventDefault()
+    studio.dispose()
+    glass.release()
+  }
+  function contextRestored() {
+    studio = art.studio(renderer)
+    scene.environment = studio.texture
+    glass.resize(scale)
+  }
+  canvas.addEventListener('webglcontextlost', contextLost)
+  canvas.addEventListener('webglcontextrestored', contextRestored)
+  function dispose() {
+    window.removeEventListener('resize', resize)
+    canvas.removeEventListener('webglcontextlost', contextLost)
+    canvas.removeEventListener('webglcontextrestored', contextRestored)
+    scene.traverse((o) => {
+      if (!(o instanceof T.Mesh || o instanceof T.Line || o instanceof T.Points || o instanceof T.Sprite)) return
+      o.geometry.dispose()
+      for (const material of [o.material].flat() as (T.Material & { map?: T.Texture | null })[]) {
+        material.map?.dispose()
+        material.dispose()
+      }
+    })
+    foam.dispose()
+    for (const asset of [fx, results, studio, heights]) asset.dispose()
+    glass.release()
+    renderer.dispose()
+  }
   const pos = new T.Vector3()
   const caster = new T.Raycaster()
   const point = new T.Vector2()
@@ -466,6 +520,7 @@ export function createToy(
     const intro = motion * 0.52 * Math.exp(-t * 3.8) * Math.cos(t * 2.35)
     toy.rotation.y = (1 - front) * (-0.184 + motion * (view.x * 0.12 + rock) - intro) + turn.yaw
     footShadow.rotation.y = toy.rotation.y
+    rear.visible = Math.cos(toy.rotation.y) < 0.5
     toy.rotation.x = motion * (view.y * 0.052 - 0.011 * kick + turn.pitch) * (1 - front)
     toy.rotation.z = -sway
     const lift = motion * (Math.abs(turn.pitch) * 0.79 + spinning * 0.13)
@@ -580,5 +635,5 @@ export function createToy(
     bubbles.forEach((b) => (b.visible = false))
     for (let i = 0; i < 52; i++) ambient(Math.random() * 4.86 - 1.54)
   }
-  return { draw, burst, reset, pump, catchRing, impact, showResults: results.show, pick, turn }
+  return { draw, burst, reset, pump, catchRing, impact, showResults: results.show, pick, turn, dispose }
 }

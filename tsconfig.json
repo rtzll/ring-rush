@@ -11,5 +11,5 @@
     "types": ["bun"],
     "lib": ["ES2022", "DOM", "DOM.Iterable"]
   },
-  "include": ["build.ts", "src/**/*.ts", "test/**/*.ts"]
+  "include": ["build.ts", "cloudflare.config.ts", "src/**/*.ts", "test/**/*.ts"]
 }

@@ -145,5 +145,9 @@ export function finish(
       part.scale.setScalar(1 - 0.14 * (1 - p) ** 2 * Math.cos(p * Math.PI * 1.6))
     })
   }
-  return { show, hide, step }
+  // Textures swapped out of the scene at teardown time.
+  function dispose() {
+    for (const map of [normal, chevrons, replay, arrows]) map?.dispose()
+  }
+  return { show, hide, step, dispose }
 }
