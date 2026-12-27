@@ -5,7 +5,7 @@ const ink = '#19234d'
 const cream = '#fffae7'
 const yellow = '#ffdd43'
 
-function headline() {
+export function headline() {
   return paint(1536, 390, (c) => {
     c.translate(768, 194)
     c.save()
@@ -32,7 +32,7 @@ function headline() {
   })
 }
 
-function timePrint(time: string, tint: string) {
+export function timePrint(time: string, tint: string) {
   return paint(896, 232, (c) => {
     c.font = '174px Titan'
     c.textAlign = 'center'
@@ -41,7 +41,7 @@ function timePrint(time: string, tint: string) {
   })
 }
 
-function details(best: string, streak: number, tint: string) {
+export function details(best: string, streak: number, tint: string) {
   return paint(1440, 160, (c) => {
     c.translate(720, 80)
     c.font = '800 79px GoogleSans'
@@ -70,7 +70,7 @@ function details(best: string, streak: number, tint: string) {
   })
 }
 
-function replayPrint() {
+export function replayPrint() {
   return paint(256, 256, (c) => {
     c.strokeStyle = '#e53418'
     c.lineJoin = c.lineCap = 'round'

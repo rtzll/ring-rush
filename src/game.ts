@@ -1,3 +1,5 @@
+import { graphicsContext } from './graphics.ts'
+import { createCanvasToy } from './canvas-toy.ts'
 import { unavailable } from './unavailable.ts'
 import { Controls } from './controls.ts'
 import { createToy } from './toy.ts'
@@ -132,17 +134,24 @@ const replay = $<HTMLButtonElement>('replay')
 let outcome: { time: string; best: string; streak: number } | null = null
 const precise = (s: number) => display(s) + '.' + (Math.floor(s * 10) % 10)
 const toy = await start().catch((error: unknown) => {
-  const webgl = error instanceof Error && /WebGL context/i.test(error.message)
-  unavailable(
-    webgl
-      ? 'This browser couldn’t start WebGL 2. Open the game in a browser with hardware acceleration enabled.'
-      : 'The game couldn’t start. Try reloading the page or opening it in another browser.',
-  )
+  unavailable('The game couldn’t start. Try reloading the page or opening it in another browser.')
   throw error
 })
 async function start() {
   await Promise.all([document.fonts.load('310px Titan'), document.fonts.load('700 16px GoogleSans')])
-  return createToy($<HTMLCanvasElement>('game'), targets, replay)
+  const canvas = $<HTMLCanvasElement>('game')
+  const context = graphicsContext(canvas)
+  if (context) {
+    try {
+      return createToy(canvas, targets, replay, context)
+    } catch (error) {
+      console.warn('Ring Rush: switching to Canvas after 3D setup failed', error)
+    }
+  }
+  // A canvas that already acquired a WebGL context cannot switch to 2D.
+  const replacement = canvas.cloneNode(false) as HTMLCanvasElement
+  canvas.replaceWith(replacement)
+  return createCanvasToy(replacement, targets, replay)
 }
 let lastCatch = -10,
   lastScoreTime = -10,

@@ -1,3 +1,4 @@
+import { fitToy } from './graphics.ts'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { pegs, colors, type Tank, type Impact, type Ring } from './physics.ts'
@@ -8,10 +9,16 @@ import { effects } from './effects.ts'
 import { optics, plankton, wetPlastic, spill } from './optics.ts'
 import { cabinet, Turntable } from './turntable.ts'
 
-export function createToy(canvas: HTMLCanvasElement, targets: HTMLButtonElement[], replay: HTMLButtonElement) {
+export function createToy(
+  canvas: HTMLCanvasElement,
+  targets: HTMLButtonElement[],
+  replay: HTMLButtonElement,
+  context?: WebGL2RenderingContext,
+) {
   const renderer = new T.WebGLRenderer({
     canvas,
-    antialias: true,
+    context,
+    antialias: context?.getContextAttributes()?.antialias ?? true,
     alpha: true,
     powerPreference: 'high-performance',
   })
@@ -365,20 +372,13 @@ export function createToy(canvas: HTMLCanvasElement, targets: HTMLButtonElement[
   function resize() {
     width = innerWidth
     height = innerHeight
-    const narrow = width < 720
-    const availableHeight = height <= 540 ? height * 0.92 : Math.min(height * 0.8, height - (narrow ? 142 : 126))
-    const availableWidth = height <= 540 ? width - 185 : width * (narrow ? 0.932 : 0.87)
-    scale = Math.min(availableWidth / 8.14, availableHeight / 8.9)
+    scale = fitToy(width, height, targets, replay)
     camera.fov = (2 * Math.atan(height / (2 * scale * 25.45)) * 180) / Math.PI
     camera.aspect = width / height
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(Math.min(2, devicePixelRatio, Math.sqrt(4e6 / (width * height))))
     renderer.setSize(width, height, false)
     glass.resize(scale)
-    replay.style.width = scale * 7.1 + 'px'
-    replay.style.height = scale * 1.94 + 'px'
-    const size = scale * 1.86 + 'px'
-    for (const button of targets) button.style.width = button.style.height = size
   }
   resize()
   window.addEventListener('resize', resize)

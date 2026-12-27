@@ -54,7 +54,7 @@ export class Turntable {
   }
 }
 
-function nameplate() {
+export function nameplate() {
   return paint(1200, 395, (c) => {
     c.fillStyle = '#ffedbd'
     c.beginPath()

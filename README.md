@@ -6,7 +6,9 @@
 
 [Watch with sound · 10 seconds](docs/demo.mp4)
 
-To play offline, [download Ring Rush.html](https://github.com/rtzll/ring-rush/raw/refs/heads/main/Ring%20Rush.html) and open it in a browser with WebGL 2 and gzip support through `DecompressionStream`. The file includes Three.js, both fonts, and their licenses. The 3D scene, typefaces, pump sample and Web Audio effects run offline.
+To play offline, [download Ring Rush.html](https://github.com/rtzll/ring-rush/raw/refs/heads/main/Ring%20Rush.html) and open it in a browser with gzip support through `DecompressionStream`. The file includes Three.js, both fonts, their licenses, the pump sample and all sound effects.
+
+The full 3D view uses WebGL 2. If the browser blocks it, the game automatically draws the toy with Canvas 2D. Reflections and lighting are simpler. The ring physics, controls, sound, scoring and night mode work in both views.
 
 Land all ten rings on either peg. Tap the two pumps or use A and D. Hold for repeat bursts, and let the rings sink between bursts. Drag sideways or use the arrow keys to steer. Catch rings less than 1.6 seconds apart to build a streak. R restarts the round. The clock starts on the first pump, and the best time is stored locally when browser storage is available.
 
