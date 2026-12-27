@@ -38,6 +38,10 @@ For sensor access, serve the standalone HTML from an HTTPS origin and open it di
 
 The checked-in WOFF2 files are subsets of Titan One and Google Sans. Run `uv run --script fonts/subset.py` after changing fonts or adding characters outside the existing sets, then rebuild. Python is only needed for regenerating fonts. The build embeds the original licenses.
 
+## Deployment
+
+On each push to `main`, Cloudflare Workers Builds runs `bun run build` and `bun run deploy` to publish `dist/` to [the live game](https://ring-rush.christianrotzoll.com/). GitHub Actions runs checks independently.
+
 ## How it works
 
 The game uses a shallow 3D tank with damped motion, short-lived jet currents, soft collisions, and a small centering force near each peg to make catches easier.
