@@ -1,0 +1,30 @@
+{
+  "name": "ring-rush",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build.ts",
+    "dev": "bun build.ts --serve",
+    "test": "bun test && bun run test:controls",
+    "test:controls": "tear test test/controls.tear.ts --runs 500",
+    "typecheck": "tsc --noEmit",
+    "deploy": "cf deploy dist"
+  },
+  "dependencies": {
+    "@fontsource-variable/google-sans": "5.3.5",
+    "@fontsource/titan-one": "^5.3.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@anomaly/tear": "0.4.0",
+    "@types/bun": "1.5.0",
+    "@types/three": "0.188.0",
+    "typescript": "6.0.3",
+    "cf": "1.2.0"
+  },
+  "description": "A 3D water ring toss game for the browser. Pump, tilt and catch all ten rings.",
+  "homepage": "https://ring-rush.christianrotzoll.com/",
+  "repository": "github:rtzll/ring-rush",
+  "license": "MIT",
+  "packageManager": "bun@1.5.0"
+}
