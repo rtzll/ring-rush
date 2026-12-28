@@ -5,8 +5,9 @@
   "scripts": {
     "build": "bun build.ts",
     "dev": "bun build.ts --serve",
-    "test": "bun test && bun run test:controls",
-    "test:controls": "tear test test/controls.tear.ts --runs 500",
+    "test": "bun test && bun run test:controls && bun run test:round",
+    "test:controls": "tear test test/controls.tear.ts --seed 1 --runs 500",
+    "test:round": "tear test test/round.tear.ts --seed 1 --runs 50",
     "typecheck": "tsc --noEmit",
     "deploy": "cf deploy dist"
   },
