@@ -18,6 +18,12 @@ export const pegs = [
 ]
 export const bottom = -1.58
 export const top = 3.32
+// The game loop caps a slow frame, then splits it into steps of at most 1/120 s.
+export const maxFrame = 0.085
+export function advance(tank: Tank, dt: number, lean: number, spin: number, rate: number) {
+  const steps = Math.ceil(dt * 120)
+  for (let j = 0; j < steps; j++) tank.step((dt * rate) / steps, lean, spin)
+}
 const positions = [
   [-2.27, 2.38, 0.22, 0.46, -0.48],
   [-0.65, 2.71, -0.13, 1.03, 0.22],

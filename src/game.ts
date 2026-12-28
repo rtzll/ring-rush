@@ -3,7 +3,7 @@ import { createCanvasToy } from './canvas-toy.ts'
 import { unavailable } from './unavailable.ts'
 import { Controls } from './controls.ts'
 import { createToy } from './toy.ts'
-import { Tank, type Ring, type Impact } from './physics.ts'
+import { Tank, advance, maxFrame, type Ring, type Impact } from './physics.ts'
 
 import { phoneSteering } from './motion.ts'
 function $<T extends HTMLElement = HTMLElement>(id: string) {
@@ -366,7 +366,7 @@ surface.addEventListener(
 function frame(now: number) {
   const delta = previous ? (now - previous) / 1000 : 0
   previous = now
-  const dt = Math.min(0.085, delta)
+  const dt = Math.min(maxFrame, delta)
   time += dt
   const sensor = phone.step(dt)
   const lean =
@@ -381,10 +381,9 @@ function frame(now: number) {
     for (let i = 0; i < 2; i++) if (controls.isHeld(i) && time - last[i] > 0.47) pump(i)
     if (tank.playing && !finished) elapsed += delta
     $('clock').textContent = display(elapsed)
-    const steps = Math.ceil(dt * 120)
     // Give a catch a moment to register without slowing the timer or the controls.
     const rate = reduced.matches || time - lastCatch > 0.085 ? 1 : 0.55
-    for (let j = 0; j < steps; j++) tank.step((dt * rate) / steps, lean, toy.turn.speed)
+    advance(tank, dt, lean, toy.turn.speed, rate)
     if (finished && replay.hidden && time - finished > 0.84) showResult()
   }
   const pressed = last.map((v) => time - v < 0.145)
