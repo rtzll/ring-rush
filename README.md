@@ -32,6 +32,8 @@ For sensor access, serve the standalone HTML from an HTTPS origin and open it di
 - `bun run dev` serves the game at http://127.0.0.1:5178/ and rebuilds on refresh.
 - `bun run typecheck` checks the game, build and tests with strict TypeScript.
 - `bun test` runs the fast unit tests. `bun run test` also runs 500 [Tear](https://github.com/anomalyco/tear) sequences of 30 actions each. The model checks keyboard and pointer holds across focus changes, modifier keys, cancellations and resets. Use `bun run test:controls` to run it separately.
+- `bun run test` also plays 50 generated sessions of whole rounds through the physics with a seeded random source, uneven frame times and resets, and checks the tank, score and pegs after every frame. Use `bun run test:round` to run it separately.
+- With [just](https://github.com/casey/just), `just check` runs what CI runs, with fixed seeds. `just stress 7` runs thousands of sequences from seed 7. A failure prints a command that replays it.
 - `bun run build` writes **Ring Rush.html** and **dist/index.html**. Both contain the same JavaScript, audio and fonts. The downloadable file unpacks its embedded gzip stream locally. Serve the web build from `dist/` with HTTP compression so the browser can decode it directly.
 - The web build includes the favicon and [social card](docs/social.jpg). To host it elsewhere, set `SITE_URL` to the final HTTPS base URL when running `bun run build`. This updates the canonical URL and both preview URLs.
 - To compare them, run `bun run dev` and visit `/` for the web build or `/offline` for the last packed file. Try holding Space, tabbing to a button, then releasing Space. Both pumps should stop. On a phone, hold both pumps and lift one thumb. Only the other pump should keep firing.
