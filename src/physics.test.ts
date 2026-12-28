@@ -48,25 +48,19 @@ test('only downward crossings score, and the stack stays put under pressure', ()
 })
 
 test('alternating taps can finish a round and replay clears the pegs', () => {
-  const random = Math.random
   let seed = 762
-  Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  try {
-    const game = new Tank()
-    for (let i = 0; i < 50 && game.score < 10; i++) {
-      game.pump(i % 2)
-      advance(game, 240)
-    }
-    expect(game.score).toBe(10)
-    expect(game.counts[0] + game.counts[1]).toBe(10)
-    expect(game.rings.every((r) => r.peg !== null)).toBe(true)
-    game.reset()
-    expect(game.score).toBe(0)
-    expect(game.counts).toEqual([0, 0])
-    expect(game.rings.every((r) => r.peg === null)).toBe(true)
-  } finally {
-    Math.random = random
+  const game = new Tank(undefined, undefined, () => (seed = (seed * 16807) % 2147483647) / 2147483647)
+  for (let i = 0; i < 50 && game.score < 10; i++) {
+    game.pump(i % 2)
+    advance(game, 240)
   }
+  expect(game.score).toBe(10)
+  expect(game.counts[0] + game.counts[1]).toBe(10)
+  expect(game.rings.every((r) => r.peg !== null)).toBe(true)
+  game.reset()
+  expect(game.score).toBe(0)
+  expect(game.counts).toEqual([0, 0])
+  expect(game.rings.every((r) => r.peg === null)).toBe(true)
 })
 
 test('surface waves travel across the tank, damp out and respond to tilt', () => {

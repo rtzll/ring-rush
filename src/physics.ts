@@ -31,7 +31,6 @@ const positions = [
   [-2.12, -0.97, 0.2, 0.39, -0.45],
 ]
 const clamp = (v: number, l: number, h: number) => Math.max(l, Math.min(h, v))
-const rand = () => Math.random() - 0.5
 export type Ring = {
   x: number
   y: number
@@ -62,6 +61,7 @@ export class Tank {
   constructor(
     private readonly onScore: (score: number, index: number, ring: Ring) => void = () => {},
     private readonly onImpact: (kind: Impact, ring: Ring, force: number) => void = () => {},
+    private readonly random: () => number = Math.random,
   ) {
     this.reset()
   }
@@ -96,6 +96,7 @@ export class Tank {
     this.playing = true
     this.jets[side] = 1
     const dir = side ? -1 : 1
+    const rand = () => this.random() - 0.5
     this.water.disturb(-dir * 1.94, 1.35)
     for (const r of this.rings) {
       if (r.peg !== null) continue
