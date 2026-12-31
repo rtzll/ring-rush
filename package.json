@@ -27,5 +27,8 @@
   "homepage": "https://ring-rush.christianrotzoll.com/",
   "repository": "github:rtzll/ring-rush",
   "license": "MIT",
-  "packageManager": "bun@1.5.0"
+  "packageManager": "bun@1.5.0",
+  "overrides": {
+    "ws": "8.23.4"
+  }
 }
