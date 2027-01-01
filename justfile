@@ -36,8 +36,8 @@ check:
 
 # Many more Tear sequences, e.g. `just stress 7`.
 stress seed="42" runs="1000":
-    node_modules/.bin/tear test test/controls.tear.ts --seed {{seed}} --runs 20000
-    node_modules/.bin/tear test test/round.tear.ts --seed {{seed}} --runs {{runs}}
+    node_modules/.bin/tear test test/controls.tear.ts --seed {{quote(seed)}} --runs 20000
+    node_modules/.bin/tear test test/round.tear.ts --seed {{quote(seed)}} --runs {{quote(runs)}}
 
 # Build, then check the deployment without publishing.
 dry-run: build
