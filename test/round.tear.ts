@@ -232,10 +232,9 @@ export default test<Action, undefined, { round: typeof round }>({
     if (action.op === 'wait' || action.op === 'rally') action = { ...action, lean: action.lean / 4 }
     hosts.round.send(action)
   },
-  // Tear passes collect as a plain function.
-  // oxlint-disable-next-line typescript/unbound-method
-  check({ snapshots: { round: s }, collect }) {
-    for (const label of s.labels) collect(label)
+  check(ctx) {
+    const s = ctx.snapshots.round
+    for (const label of s.labels) ctx.collect(label)
     assert(!s.broken, s.broken?.name ?? 'invariants', s.broken?.detail ?? '')
   },
 })
