@@ -49,7 +49,7 @@ function unlock() {
         .catch(() => {})
     }
     master.gain.setTargetAtTime(muted ? 0 : 0.88, audio.currentTime, 0.008)
-    if (audio.state === 'suspended') audio.resume()
+    if (audio.state === 'suspended') void audio.resume()
   } catch {}
 }
 // Short slices of the same plastic click tie collisions to the sound of the case.
@@ -108,7 +108,7 @@ $('lighting').onclick = () => {
   setLighting(!night)
   save('night', night)
   unlock()
-  click(0, 0.42, night ? 0.85 : 1.15)
+  void click(0, 0.42, night ? 0.85 : 1.15)
 }
 const display = (s: number) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0')
 let elapsed = 0,
@@ -156,10 +156,10 @@ let lastCatch = -10,
 function impact(kind: Impact, r: Ring, force: number) {
   toy.impact(kind, r, force)
   if (kind === 'land') {
-    click(r.x, 0.35, 1.21 + 0.035 * r.i)
+    void click(r.x, 0.35, 1.21 + 0.035 * r.i)
   } else if (time - contact > 0.085 && kind !== 'surface') {
     contact = time
-    click(r.x, Math.min(0.16, 0.04 * force), 1.4 + Math.random() * 0.37)
+    void click(r.x, Math.min(0.16, 0.04 * force), 1.4 + Math.random() * 0.37)
   }
 }
 const tank = new Tank((score, index, r) => {
@@ -195,7 +195,7 @@ function pump(i: number) {
   last[i] = time
   tank.pump(i)
   toy.pump(i)
-  click(i ? 1.94 : -1.94, 0.72, (i ? 1.03 : 0.91) + Math.random() * 0.06, true)
+  void click(i ? 1.94 : -1.94, 0.72, (i ? 1.03 : 0.91) + Math.random() * 0.06, true)
   tone(166, 51, 0.135, 0.22, 0, 'triangle')
   for (let n = 0; n < 6; n++) {
     const v = (i ? 450 : 330) + Math.random() * 240
@@ -235,7 +235,7 @@ function showResult() {
 }
 function playAgain() {
   unlock()
-  click(0, 0.64, 1, true)
+  void click(0, 0.64, 1, true)
   restart()
 }
 replay.onclick = playAgain
@@ -389,6 +389,6 @@ export function dispose() {
     element.onclick = element.onpointerdown = element.onpointerup = null
   for (const element of [stage, ...targets]) element.onpointercancel = element.onlostpointercapture = null
   phone.dispose()
-  audio?.close()
+  void audio?.close()
   toy.dispose()
 }

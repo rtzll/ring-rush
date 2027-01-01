@@ -299,7 +299,7 @@ export function createToy(
   bake(fixed)
   bake(rear)
   const hoopGeo = new T.TorusGeometry(0.304, 0.078, 14, 64)
-  const hoops = colors.map((color, i) => {
+  const hoops = colors.map((color, _i) => {
     const mat = wetPlastic(plastic(color, 0.157, 0.04), uniforms)
     mat.emissive.set(color).multiplyScalar(0.085)
     const ring = mesh(hoopGeo, mat, 0, 0, 0)

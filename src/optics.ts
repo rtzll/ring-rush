@@ -45,7 +45,7 @@ export function optics(renderer: T.WebGLRenderer, waterHeight: T.DataTexture) {
     update(dt: number) {
       for (const p of pulses) p.z = Math.min(9, p.z + dt)
     },
-    capture() {
+    capture(this: void) {
       if (uniforms.behind.value) renderer.copyFramebufferToTexture(uniforms.behind.value, copy)
     },
   }
