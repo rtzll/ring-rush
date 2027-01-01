@@ -21,7 +21,7 @@
     "@types/bun": "1.5.0",
     "@types/three": "0.188.0",
     "cf": "1.4.0",
-    "typescript": "6.0.3"
+    "typescript": "7.1.2"
   },
   "description": "A 3D water ring toss game for the browser. Pump, tilt and catch all ten rings.",
   "homepage": "https://ring-rush.christianrotzoll.com/",
