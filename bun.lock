@@ -6,7 +6,7 @@
       "name": "ring-rush",
       "dependencies": {
         "@fontsource-variable/google-sans": "5.3.5",
-        "@fontsource/titan-one": "^5.3.1",
+        "@fontsource/titan-one": "5.3.1",
         "three": "0.188.0",
       },
       "devDependencies": {
