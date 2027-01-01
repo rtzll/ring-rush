@@ -10,11 +10,7 @@ type Particle = { x: number; y: number; vx: number; vy: number; size: number; li
 
 // A second view of the same simulation for browsers that can't create a WebGL context.
 // Cabinet dimensions are in tank units. Canvas Y increases down the screen.
-export function createCanvasToy(
-  canvas: HTMLCanvasElement,
-  targets: HTMLButtonElement[],
-  replay: HTMLButtonElement,
-) {
+export function createCanvasToy(canvas: HTMLCanvasElement, targets: HTMLButtonElement[], replay: HTMLButtonElement) {
   const c = canvas.getContext('2d')!
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const turn = new Turntable()
@@ -160,9 +156,7 @@ export function createCanvasToy(
       -3.7,
       0,
       5.5,
-      ...(night
-        ? ['#227af0', '#11175b', '#071a47', '#1664ad']
-        : ['#c4ffff', '#43dafa', '#38bbee', '#96f5ff']),
+      ...(night ? ['#227af0', '#11175b', '#071a47', '#1664ad'] : ['#c4ffff', '#43dafa', '#38bbee', '#96f5ff']),
     )
     box(-3.42, -3.8, 6.84, 5.55, 0.14, glass)
     c.save()
@@ -239,14 +233,7 @@ export function createCanvasToy(
     }
     c.globalAlpha = 1
     for (const x of [-3.42, 3.18])
-      box(
-        x,
-        -3.72,
-        0.24,
-        5.44,
-        0.05,
-        gradient(x, 0, 0.24, 0, '#176ea3a0', '#efffffdd', '#c2ffff32', '#0d418360'),
-      )
+      box(x, -3.72, 0.24, 5.44, 0.05, gradient(x, 0, 0.24, 0, '#176ea3a0', '#efffffdd', '#c2ffff32', '#0d418360'))
     for (const [i, label] of labels.entries()) {
       label.age += dt
       if (label.age >= 0.78 || reduced.matches) continue
@@ -285,8 +272,7 @@ export function createCanvasToy(
     turn.step(dt, reduced.matches)
     const motion = reduced.matches ? 0 : 1
     lean += (motion * tilt * 0.113 - lean) * (1 - Math.exp(-7 * dt))
-    const yaw =
-      turn.yaw + (state.score === 10 ? 0 : -0.14 + motion * (view.x * 0.11 - 0.45 * Math.exp(-t * 4)))
+    const yaw = turn.yaw + (state.score === 10 ? 0 : -0.14 + motion * (view.x * 0.11 - 0.45 * Math.exp(-t * 4)))
     const facing = Math.cos(yaw),
       side = Math.sin(yaw),
       face = Math.max(0.001, Math.abs(facing))
@@ -375,13 +361,7 @@ export function createCanvasToy(
         y,
         r,
         r,
-        gradient(
-          x,
-          y - r,
-          0,
-          r * 2,
-          ...(night ? ['#fffbd1', '#ffab52'] : ['#ffffff', down ? '#e7c7a6' : '#ffe6c0']),
-        ),
+        gradient(x, y - r, 0, r * 2, ...(night ? ['#fffbd1', '#ffab52'] : ['#ffffff', down ? '#e7c7a6' : '#ffe6c0'])),
       )
       c.drawImage(result?.arrows ?? pumpFace, x - r * 0.72, y - r * 0.72, r * 1.44, r * 1.44)
     }

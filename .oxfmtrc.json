@@ -1,0 +1,6 @@
+{
+  "printWidth": 120,
+  "semi": false,
+  "singleQuote": true,
+  "ignorePatterns": ["dist/", ".cloudflare/", "Ring Rush.html", "bun.lock", "src/index.html", "src/style.css"]
+}

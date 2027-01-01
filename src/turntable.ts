@@ -117,8 +117,7 @@ export function cabinet({ box, cyl, plane, stamp, red, trim, groove, chrome }: C
       const x = 3.04 * s
       cyl(0.132, 0.043, groove, x, y, -1.46).rotation.x = Math.PI / 2
       cyl(0.104, 0.052, chrome, x, y, -1.474).rotation.x = Math.PI / 2
-      for (const d of [0, Math.PI / 2])
-        box(0.029, 0.151, 0.02, 0.009, groove, x, y, -1.5).rotation.z = d + 0.36 * s
+      for (const d of [0, Math.PI / 2]) box(0.029, 0.151, 0.02, 0.009, groove, x, y, -1.5).rotation.z = d + 0.36 * s
     }
   }
 }

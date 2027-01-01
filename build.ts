@@ -2,8 +2,7 @@ import { join } from 'node:path'
 
 const root = import.meta.dir
 const read = (file: string) => Bun.file(join(root, file)).text()
-const base64 = async (file: string) =>
-  Buffer.from(await Bun.file(join(root, file)).arrayBuffer()).toString('base64')
+const base64 = async (file: string) => Buffer.from(await Bun.file(join(root, file)).arrayBuffer()).toString('base64')
 const font = async (family: string) => 'data:font/woff2;base64,' + (await base64('fonts/' + family + '.woff2'))
 
 async function bundle(entry: string) {
@@ -45,9 +44,12 @@ function shareCard(html: string, site: string | undefined) {
   const canonical = url.href.replaceAll('&', '&amp;')
   const image = canonical + 'social.jpg'
   const title = 'Ring Rush · Water Ring Toss'
-  const description = 'Pump the water, tilt the tank and land all ten rings. Play the classic pocket toy in 3D in your browser.'
+  const description =
+    'Pump the water, tilt the tank and land all ten rings. Play the classic pocket toy in 3D in your browser.'
   const alt = 'Ring Rush, a red water toy with two pumps and colorful rings floating above the pegs.'
-  return html.replace('</head>', () => `<link rel="canonical" href="${canonical}">
+  return html.replace(
+    '</head>',
+    () => `<link rel="canonical" href="${canonical}">
 <meta name="description" content="${description}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${canonical}">
@@ -62,7 +64,8 @@ function shareCard(html: string, site: string | undefined) {
 <meta name="twitter:description" content="${description}">
 <meta name="twitter:image" content="${image}">
 <meta name="twitter:image:alt" content="${alt}">
-</head>`)
+</head>`,
+  )
 }
 
 async function output() {
@@ -76,10 +79,10 @@ async function output() {
   const web = shareCard(page(code), site).replace(
     /<link rel="icon"[^>]+>/,
     '<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">\n' +
-    '<link rel="icon" type="image/svg+xml" href="favicon.svg" sizes="any">\n' +
-    '<link rel="apple-touch-icon" href="apple-touch-icon.png">',
+      '<link rel="icon" type="image/svg+xml" href="favicon.svg" sizes="any">\n' +
+      '<link rel="apple-touch-icon" href="apple-touch-icon.png">',
   )
-  for (const file of ['favicon.svg','favicon.ico','apple-touch-icon.png'])
+  for (const file of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'])
     await Bun.write(join(root, 'dist', file), Bun.file(join(root, 'public', file)))
   await Bun.write(join(root, 'dist/social.jpg'), Bun.file(join(root, 'docs/social.jpg')))
   const raw = await Bun.write(join(root, 'dist/index.html'), web)

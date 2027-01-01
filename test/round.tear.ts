@@ -34,9 +34,7 @@ const dump = ({ rings, counts, time, playing, score, jets, swirl, water }: Tank)
   )
 const fresh = dump(new Tank())
 
-const fields = [
-  'x', 'y', 'z', 'angle', 'roll', 'i', 'vx', 'vy', 'vz', 'spin', 'flutter', 'phase', 'rest',
-] as const
+const fields = ['x', 'y', 'z', 'angle', 'roll', 'i', 'vx', 'vy', 'vz', 'spin', 'flutter', 'phase', 'rest'] as const
 
 class Round {
   broken: Broken | null = null

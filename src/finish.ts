@@ -84,11 +84,7 @@ export function replayPrint() {
 
 // The result is printed on the toy. Keep the rings and their actual distribution
 // visible through the glass, and re-use the two physical plungers for replay.
-export function finish(
-  toy: T.Group,
-  brand: T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>,
-  print: T.MeshBasicMaterial,
-) {
+export function finish(toy: T.Group, brand: T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>, print: T.MeshBasicMaterial) {
   const normal = brand.material.map,
     chevrons = print.map
   const replay = logo('Play', 'again')

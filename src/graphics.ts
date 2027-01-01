@@ -16,15 +16,9 @@ export function graphicsContext(canvas: HTMLCanvasElement) {
   return null
 }
 
-export function fitToy(
-  width: number,
-  height: number,
-  targets: HTMLButtonElement[],
-  replay: HTMLButtonElement,
-) {
+export function fitToy(width: number, height: number, targets: HTMLButtonElement[], replay: HTMLButtonElement) {
   const narrow = width < 720
-  const availableHeight =
-    height <= 540 ? height * 0.92 : Math.min(height * 0.8, height - (narrow ? 142 : 126))
+  const availableHeight = height <= 540 ? height * 0.92 : Math.min(height * 0.8, height - (narrow ? 142 : 126))
   const availableWidth = height <= 540 ? width - 185 : width * (narrow ? 0.932 : 0.87)
   const scale = Math.max(1, Math.min(availableWidth / 8.14, availableHeight / 8.9))
   replay.style.width = scale * 7.1 + 'px'

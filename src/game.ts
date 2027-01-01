@@ -67,14 +67,7 @@ async function click(x: number, volume: number, rate: number, full = false) {
   source.connect(gain).connect(pan).connect(master)
   source.start()
 }
-function tone(
-  hz: number,
-  endHz: number,
-  duration: number,
-  volume: number,
-  delay = 0,
-  type: OscillatorType = 'sine',
-) {
+function tone(hz: number, endHz: number, duration: number, volume: number, delay = 0, type: OscillatorType = 'sine') {
   if (muted || !audio) return
   const o = audio.createOscillator(),
     gain = audio.createGain()
@@ -237,8 +230,7 @@ function showResult() {
   const { time, best, streak } = outcome
   toy.showResults(time, best, streak)
   document.body.classList.add('complete')
-  $('result').textContent =
-    'All caught! ' + time + '. ' + best + (streak > 1 ? ' Best streak of ' + streak + '.' : '')
+  $('result').textContent = 'All caught! ' + time + '. ' + best + (streak > 1 ? ' Best streak of ' + streak + '.' : '')
   replay.hidden = false
 }
 function playAgain() {
@@ -370,13 +362,7 @@ function frame(now: number) {
   time += dt
   const sensor = phone.step(dt)
   const lean =
-    finished || modal.open
-      ? 0
-      : arrows.some(Boolean)
-        ? Number(arrows[1]) - Number(arrows[0])
-        : drag
-          ? tilt
-          : sensor
+    finished || modal.open ? 0 : arrows.some(Boolean) ? Number(arrows[1]) - Number(arrows[0]) : drag ? tilt : sensor
   if (!modal.open) {
     for (let i = 0; i < 2; i++) if (controls.isHeld(i) && time - last[i] > 0.47) pump(i)
     if (tank.playing && !finished) elapsed += delta
