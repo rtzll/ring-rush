@@ -21,6 +21,9 @@
     "@types/bun": "1.5.0",
     "@types/three": "0.188.0",
     "cf": "1.4.0",
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0",
+    "oxlint-tsgolint": "7.1.2000",
     "typescript": "7.1.2"
   },
   "description": "A 3D water ring toss game for the browser. Pump, tilt and catch all ten rings.",
