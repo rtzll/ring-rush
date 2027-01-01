@@ -1,6 +1,10 @@
 # /// script
 # requires-python = ">=3.13,<3.14"
 # dependencies = ["fonttools==4.69.1", "brotli==1.2.1"]
+#
+# [tool.uv]
+# exclude-newer = "3d"
+# no-build = true
 # ///
 """Regenerate the two embedded WOFF2 subsets after a font or copy change."""
 from pathlib import Path
