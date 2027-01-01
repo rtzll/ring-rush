@@ -2,25 +2,43 @@
 default:
     @just --list
 
-# What CI runs, with fixed seeds.
-check:
-    bun run typecheck
-    bun run build
-    bun run test
+# Install the locked dependencies.
+setup:
+    bun install --frozen-lockfile
 
-# Unit tests and the short Tear runs.
-test:
-    bun run test
-
-# Many more Tear sequences from another seed, e.g. `just stress 7`.
-stress seed="2" runs="1000":
-    node_modules/.bin/tear test test/controls.tear.ts --seed {{seed}} --runs 20000
-    node_modules/.bin/tear test test/round.tear.ts --seed {{seed}} --runs {{runs}}
+# Serve the game at http://127.0.0.1:5178/.
+run:
+    bun run dev
 
 # Write Ring Rush.html and dist/.
 build:
     bun run build
 
-# Serve the game at http://127.0.0.1:5178/.
-run:
-    bun run dev
+# Format sources.
+fmt:
+    bun run fmt
+
+# Type-aware lint.
+lint:
+    bun run lint
+
+# Unit tests and the short Tear runs, with fixed seeds.
+test:
+    bun run test
+
+# What CI runs.
+check:
+    bun run format:check
+    bun run lint
+    bun run typecheck
+    bun run build
+    bun run test
+
+# Many more Tear sequences, e.g. `just stress 7`.
+stress seed="42" runs="1000":
+    node_modules/.bin/tear test test/controls.tear.ts --seed {{seed}} --runs 20000
+    node_modules/.bin/tear test test/round.tear.ts --seed {{seed}} --runs {{runs}}
+
+# Build, then check the deployment without publishing.
+dry-run: build
+    bun run dry-run

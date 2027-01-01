@@ -13,7 +13,11 @@
     "test:controls": "tear test test/controls.tear.ts --seed 1 --runs 500",
     "test:round": "tear test test/round.tear.ts --seed 1 --runs 50",
     "typecheck": "tsc --noEmit",
-    "deploy": "cf deploy dist"
+    "deploy": "cf deploy dist",
+    "fmt": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint --type-aware --deny-warnings .",
+    "dry-run": "cf deploy dist --dry-run"
   },
   "dependencies": {
     "@fontsource-variable/google-sans": "5.3.5",
